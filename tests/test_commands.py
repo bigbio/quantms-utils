@@ -179,6 +179,21 @@ class TestSamplesheetCommands:
         assert result.exit_code != 0
         assert "cleavage agent" in result.output.lower()
 
+    def test_check_samplesheet_full_passes_with_only_warnings(self):
+        """Full validation reports warnings (e.g. no comment[sdrf version]) without failing."""
+        args = ["--exp_design", str(TEST_DATA_DIR / "BSA_design.sdrf.tsv"), "--use_ols_cache_only"]
+        result = run_cli_command("checksamplesheet", args)
+        assert "MISSING_VERSION_DECLARATION" in result.output
+        assert "[ERROR]" not in result.output
+        assert result.exit_code == 0
+
+    def test_check_samplesheet_full_fails_on_errors(self):
+        """Full validation fails when the SDRF has errors."""
+        args = ["--exp_design", str(TEST_DATA_DIR / "PXD000001.sdrf.tsv"), "--use_ols_cache_only"]
+        result = run_cli_command("checksamplesheet", args)
+        assert "[ERROR]" in result.output
+        assert result.exit_code != 0
+
     def test_extract_sample_from_expdesign(self):
         """Test extracting sample information from experiment design"""
         args = ["--expdesign", str(TEST_DATA_DIR / "BSA_design_urls.tsv")]

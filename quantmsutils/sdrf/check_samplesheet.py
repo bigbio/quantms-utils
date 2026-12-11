@@ -34,7 +34,7 @@ MINIMAL_RECOMMENDED_COLUMNS = [
 
 def check_sdrf(
     input_sdrf: str,
-    template: str = "ms-proteomics",
+    template: str | None = None,
     minimal: bool = False,
     use_ols_cache_only: bool = False,
 ):
@@ -42,23 +42,27 @@ def check_sdrf(
     Check the SDRF file for errors.
 
     :param input_sdrf: Path to the SDRF file to check
-    :param template: Schema template for full validation (e.g. 'ms-proteomics', 'dia-acquisition')
+    :param template: Schema template for full validation (e.g. 'ms-proteomics', 'dia-acquisition'). By default
+        the templates the file declares in comment[sdrf template] are used, or ms-proteomics if it declares none.
     :param minimal: Only validate columns required to run the pipeline (skip organism, etc.)
     :param use_ols_cache_only: Use OLS cache instead of live OLS service
     """
     if minimal:
         errors = _validate_minimal(input_sdrf)
+        failed = bool(errors)
     else:
         df = read_sdrf(input_sdrf)
         errors = df.validate_sdrf(
             template=template,
             use_ols_cache_only=use_ols_cache_only,
         )
+        # Warnings (e.g. a file that does not declare its SDRF version) are reported but do not fail the check
+        failed = any(error.error_type == logging.ERROR for error in errors)
 
     for error in errors:
         print(error)
 
-    sys.exit(bool(errors))
+    sys.exit(failed)
 
 
 def _validate_minimal(input_sdrf: str) -> list[str]:
@@ -106,8 +110,11 @@ def _validate_minimal(input_sdrf: str) -> list[str]:
 @click.option("--exp_design", help="SDRF file to be validated", required=True)
 @click.option(
     "--template", "-t",
-    help="Schema template for full validation (e.g. ms-proteomics, dia-acquisition)",
-    default="ms-proteomics",
+    help=(
+        "Schema template for full validation (e.g. ms-proteomics, dia-acquisition). Default: the templates the "
+        "file declares in comment[sdrf template], or ms-proteomics if it declares none."
+    ),
+    default=None,
 )
 @click.option(
     "--minimal",
@@ -121,7 +128,7 @@ def _validate_minimal(input_sdrf: str) -> list[str]:
 )
 def checksamplesheet(
     exp_design: str,
-    template: str = "ms-proteomics",
+    template: str | None = None,
     minimal: bool = False,
     use_ols_cache_only: bool = False,
 ):
