@@ -6,7 +6,7 @@ channels:
   - nodefaults
 dependencies:
   - click
-  - sdrf-pipelines==0.0.33
+  - sdrf-pipelines>=2.0.0
   - pyopenms>=3.2.0
   - pandas
   - pyarrow>=16.1.0

@@ -3,6 +3,7 @@ name = "quantms-utils"
 dynamic = ["version"]
 description = "Python scripts and helpers for the quantMS workflow"
 readme = "README.md"
+requires-python = ">=3.10"
 license = "MIT"
 authors = [
     { name = "Yasset Perez-Riverol", email = "ypriverol@gmail.com" },
@@ -29,7 +30,7 @@ classifiers = [
 ]
 dependencies = [
     "click",
-    "sdrf-pipelines>=0.1.2",
+    "sdrf-pipelines>=2.0.0",
     "pyopenms>=3.3.0",
     "pandas",
     "pyarrow>=16.1.0",
